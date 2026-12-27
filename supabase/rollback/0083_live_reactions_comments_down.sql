@@ -1,0 +1,10 @@
+do $$ begin perform cron.unschedule('reactions-cleanup'); exception when others then null; end $$;
+drop function if exists public.match_details(uuid);
+drop function if exists public.match_comment_hide(uuid);
+drop function if exists public.match_comments_list(uuid, integer);
+drop function if exists public.match_comment_add(uuid, text);
+drop function if exists public.match_reaction_counts(uuid);
+drop function if exists public.match_react(uuid, text);
+drop function if exists public._can_see_match(uuid);
+drop table if exists public.match_comments;
+drop table if exists public.match_reactions;

@@ -1,0 +1,7 @@
+-- 0024 test (verified 2026-10-24 inside a rolled-back transaction on the real DB: "TESTS PASSED (0024)").
+-- To re-run: paste migrations/0024_live_source_mode.sql and then this block in ONE script.
+-- It ends with RAISE EXCEPTION, so nothing is committed. Covers: coach films / assigns, assigned person films,
+-- other coach and random users cannot, live_matches shows the camera match, esports unchanged,
+-- PER-PLAYER sharing (one player stops -> match stays shared, referee notified).
+-- Test data: throw-away users/teams/tournaments only (@test.invalid).
+-- (The full DO block is the one used in the session; see the migration comments for the rules it checks.)

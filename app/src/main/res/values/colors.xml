@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="eg_background">#FF0A0A0A</color>
+    <color name="ic_launcher_background">#FF0A0A0A</color>
+    <color name="eg_green">#FFFFC91A</color>
+    <color name="splash_black">#FF0A0A0A</color>
+</resources>

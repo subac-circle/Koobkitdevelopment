@@ -1,0 +1,193 @@
+CALLING SOUNDS SYSTEM
+=====================
+Document type: Calling sound behavior specification
+Purpose: Define how the five MP3 files behave during outgoing calls, incoming ringing, rejection, unanswered calls, and connected calls.
+
+1. PARTICIPANTS AND TERMS
+-------------------------
+- Caller A: The person who starts the call.
+- Callee B: The person receiving the call.
+- Accept: The Callee answers the incoming call.
+- Reject: The person receiving or participating in the call ends/rejects it using the Reject button.
+- Connected: Caller and Callee have answered and can talk to each other in real time.
+- Ringing timeout: 60 seconds from the start of the call.
+- Sound playback must follow the call state. A sound from an old state must not continue after the call moves to another state.
+
+2. REQUIRED MP3 FILES
+---------------------
+1) no_answering.mp3
+   - Audience: Caller only.
+   - Playback: Repeat as needed for a total of up to 15 seconds.
+   - Purpose: Tell the Caller that nobody answered before the 60-second ringing timeout.
+
+2) rejection sound.mp3
+   - Audience: Caller only, when Callee rejects before accepting.
+   - File size supplied: 34.85 KB.
+   - Duration supplied: 6 seconds.
+   - Playback: Repeat as needed for a total of up to 15 seconds.
+   - Purpose: Tell the Caller that the incoming call was rejected.
+
+3) caller_sound.mp3
+   - Audience: Caller only.
+   - File size supplied: 2.67 MB.
+   - Duration supplied: 30 seconds.
+   - Playback: Loop/restart while the call is ringing, for no longer than 60 seconds.
+   - Stop immediately when the call is accepted, rejected, or times out.
+
+4) callee_sound_ring.mp3
+   - Audience: Callee only.
+   - File size supplied: 434 KB.
+   - Duration supplied: 27 seconds.
+   - Playback: Repeat/loop while the incoming call is ringing, for no longer than 60 seconds.
+   - Stop immediately when the call is accepted, rejected, or times out.
+
+5) callee_rejection_sound.mp3
+   - Audience: Callee only if Callee rejects before answering.
+   - Audience: Both Caller and Callee if either participant ends a connected call using Reject.
+   - File size supplied: 78.41 KB.
+   - Duration supplied: 3 seconds.
+   - Playback: Play exactly once per relevant device; do not loop.
+
+Note: File names and file sizes above are written as supplied. If a filename contains spaces, use that exact filename or rename it consistently in the implementation.
+
+3. OUTGOING CALL STARTS
+-----------------------
+When Caller A calls Callee B:
+- Set the call state to RINGING.
+- Start the 60-second ringing timer.
+- Play caller_sound.mp3 for Caller A. Its 30-second sound may restart/loop, but total ringing must not exceed 60 seconds.
+- Play callee_sound_ring.mp3 for Callee B. Its 27-second sound may restart/loop, but total ringing must not exceed 60 seconds.
+- Do not play no_answering.mp3 or either rejection sound at this point.
+- The two devices may play their respective ringing sounds independently, but both must follow the same call state and stop conditions.
+
+4. IF CALLEE ACCEPTS
+--------------------
+If Callee B taps Accept before the 60-second timeout:
+- Stop caller_sound.mp3 immediately.
+- Stop callee_sound_ring.mp3 immediately.
+- Cancel the ringing timeout.
+- Set the call state to CONNECTED.
+- Start real-time two-way audio communication.
+- Do not play no_answering.mp3, rejection sound.mp3, or callee_rejection_sound.mp3 just because the call was accepted.
+- The Reject button remains available to end the connected call.
+
+5. IF CALLEE REJECTS BEFORE ACCEPTING
+-------------------------------------
+If Callee B taps Reject while the call state is RINGING (before Accept):
+- End/reject the call for both participants.
+- Stop caller_sound.mp3 and callee_sound_ring.mp3 immediately.
+- Cancel the ringing timer.
+- On Caller A's device: play rejection sound.mp3, repeating as needed for a total of up to 15 seconds.
+- On Callee B's device: play callee_rejection_sound.mp3 once (about 3 seconds).
+- In this pre-answer rejection case, callee_rejection_sound.mp3 is heard by Callee B only, not Caller A.
+- Do not play no_answering.mp3 in this case.
+- Do not start real-time conversation.
+
+6. IF NOBODY ANSWERS WITHIN 60 SECONDS
+--------------------------------------
+If Callee B neither accepts nor rejects and the call remains RINGING for 60 seconds:
+- End the ringing attempt and set the call state to NO_ANSWER.
+- Stop caller_sound.mp3 and callee_sound_ring.mp3 immediately.
+- On Caller A's device only, play no_answering.mp3, repeating as needed for a total of up to 15 seconds.
+- Callee B must not hear no_answering.mp3.
+- Do not play either rejection sound.
+- Do not start real-time conversation.
+- When the 15-second no-answer sound period ends, stop the sound. The call remains unanswered/ended; do not restart the ringing automatically.
+
+7. IF EITHER PERSON ENDS A CONNECTED CALL
+-----------------------------------------
+If the call is already CONNECTED and either Caller A or Callee B taps Reject to end the conversation:
+- End the call for both participants.
+- Stop the real-time audio conversation.
+- Stop any call-related ringing or other sound playback.
+- Set the call state to ENDED.
+- Play callee_rejection_sound.mp3 once on Caller A's device AND once on Callee B's device.
+- In this connected-call ending case, both people hear callee_rejection_sound.mp3.
+- Do not play rejection sound.mp3 or no_answering.mp3 in this case.
+- Do not loop callee_rejection_sound.mp3.
+
+8. CALL STATE RULES
+-------------------
+Use clear call states such as:
+- RINGING: Outgoing call is waiting for Callee to answer.
+- CONNECTED: Callee accepted; real-time conversation is active.
+- REJECTED: Callee rejected before accepting.
+- NO_ANSWER: 60 seconds passed without Accept or Reject.
+- ENDED: A connected call was ended by either participant.
+
+Allowed transitions:
+- RINGING -> CONNECTED (Callee taps Accept)
+- RINGING -> REJECTED (Callee taps Reject)
+- RINGING -> NO_ANSWER (60-second timeout)
+- CONNECTED -> ENDED (Caller or Callee taps Reject/end)
+
+Once a terminal state is reached (REJECTED, NO_ANSWER, or ENDED), do not allow a late Accept or another button press to restart the old call. A new call must create a new call session.
+
+9. SOUND PLAYBACK TABLE
+-----------------------
+Scenario                         Caller A hears                     Callee B hears
+---------------------------------------------------------------------------------
+Call is ringing                  caller_sound.mp3                   callee_sound_ring.mp3
+Callee accepts                   Ringing sounds stop                Ringing sounds stop
+Callee rejects before Accept     rejection sound.mp3 (up to 15s)    callee_rejection_sound.mp3 once
+No answer after 60s              no_answering.mp3 (up to 15s)        No sound
+Either person ends after Connect callee_rejection_sound.mp3 once     callee_rejection_sound.mp3 once
+
+10. IMPLEMENTATION REQUIREMENTS
+------------------------------
+- Synchronize the call state between both devices using the calling/signaling backend.
+- Do not rely only on a local button press to update the other device; notify both participants of the state change.
+- Each device should play only the sound assigned to it in the table.
+- Stop previous audio before starting a new sound.
+- Prevent overlapping sounds.
+- Make each sound event idempotent: duplicate state notifications must not cause a sound to restart or play more than once when it is meant to play once.
+- Use one authoritative 60-second timeout for the call session, or ensure both devices honor the same server-controlled deadline. Do not let independent device timers create contradictory results.
+- If Accept and timeout happen almost simultaneously, accept only one final transition according to the authoritative call state; do not leave one device ringing while the other thinks the call ended.
+- When a call is rejected, unanswered, or ended, clean up the audio connection and call resources.
+- The 15-second periods describe the maximum total playback window; loop the source sound only within that window and stop at the deadline.
+- On app/device audio restrictions, follow the platform's permitted audio behavior and show the call state correctly even if a sound cannot play.
+
+11. ACCEPTANCE TESTS
+--------------------
+Test A — Normal ringing:
+- Start a call.
+- Caller hears caller_sound.mp3; Callee hears callee_sound_ring.mp3.
+- Both sounds stop if the call is accepted or rejected, or at 60 seconds.
+
+Test B — Accept:
+- Callee taps Accept before timeout.
+- Both ringing sounds stop.
+- Real-time two-way conversation starts.
+- No rejection/no-answer sound plays.
+
+Test C — Reject before answering:
+- Callee taps Reject before Accept.
+- Caller hears rejection sound.mp3 for up to 15 seconds.
+- Callee hears callee_rejection_sound.mp3 once.
+- Caller does not hear callee_rejection_sound.mp3 in this scenario.
+- No-answer sound does not play.
+
+Test D — No answer:
+- Neither button is tapped for 60 seconds.
+- Both ringing sounds stop.
+- Caller hears no_answering.mp3 for up to 15 seconds.
+- Callee hears no_answering.mp3 neither during nor after the timeout.
+
+Test E — Caller ends connected call:
+- The call is connected.
+- Caller taps Reject/end.
+- Conversation stops for both participants.
+- Both hear callee_rejection_sound.mp3 once.
+
+Test F — Callee ends connected call:
+- The call is connected.
+- Callee taps Reject/end.
+- Conversation stops for both participants.
+- Both hear callee_rejection_sound.mp3 once.
+
+Test G — No sound overlap:
+- Trigger each transition while a sound is playing.
+- The old sound stops before the correct new sound starts.
+- No two call-state sounds overlap.
+
+END OF SPECIFICATION

@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+/local.properties
+/build/
+/app/build/
+.idea/
+*.jks
+*.keystore
+google-services.json
+local.properties
+.DS_Store
+build.log

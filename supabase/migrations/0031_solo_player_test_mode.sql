@@ -1,0 +1,8 @@
+-- gerony - 0031_solo_player_test_mode.sql (phase 5v)  DEPLOYED 2026-10-25 (after a rolled-back test)
+-- Tournaments of 1..1024 players (was 2..1024): create_tournament / update_tournament accept 1.
+-- start_tournament_now accepts 1 or 2 players. With ONE player it creates a single LIVE match on its own
+-- (home = that player/team, no opponent, not a bye) so ONE phone + one admin phone can test eFootball/Free Fire/PUBG
+-- screen sharing and the sports camera. With two players it works exactly as before.
+-- The solo match is finished with the normal result flow (publish_result) and the tournament then finishes.
+-- The functions are the ones in the migration history entry "solo_player_test_mode".
+-- Rollback: supabase/rollback/0031_solo_player_test_mode.down.sql

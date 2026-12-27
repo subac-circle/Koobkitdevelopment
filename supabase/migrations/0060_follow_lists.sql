@@ -1,0 +1,4 @@
+-- Applied as migration "follow_lists" (repo copy: see README 0.64.0).
+-- creator_profile(p_user) now also returns `friends` (mutual follows) - dropped and re-created.
+-- follow_list(p_user uuid, p_kind text 'followers'|'following'|'friends')
+--   returns id, display_name, username, avatar_url, i_follow, follows_me (security definer, authenticated only, limit 500).

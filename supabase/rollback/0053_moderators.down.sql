@@ -1,0 +1,3 @@
+-- rollback 0053 (note only)
+-- drop table public.tournament_moderators cascade; alter table public.tournaments drop column registration_closed;
+-- restore can_run_tournament from 0049/0050 and tournaments_select policy from 0051.

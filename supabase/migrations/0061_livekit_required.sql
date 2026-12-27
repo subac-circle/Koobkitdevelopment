@@ -1,0 +1,8 @@
+-- A normal user must have saved his own LiveKit (Menu > LiveKit-kaaga) before he can create a tournament:
+-- all players, the referee and the viewers of his tournament then use HIS project, not Gerony's pool.
+-- Staff (referee/owner) are exempt. Same function as 0052 + one check.
+-- Applied as migration "livekit_required" (full function body = 0052 organizer_create_tournament + this check,
+-- placed right after the `v_legs not in (1, 2)` check):
+--
+--     if not public.is_staff() and not exists (select 1 from public.user_livekit where user_id = v_uid) then
+--         raise exception 'livekit required' using errcode = 'P0001'; end if;

@@ -1,0 +1,3 @@
+-- rollback 0054 (note only)
+-- drop function public.livekit_creds_for_tournament(uuid), public.delete_my_livekit(), public.my_livekit_status(), public.save_my_livekit(text,text,text);
+-- delete from vault.secrets where name like 'livekit_%'; drop table public.user_livekit;

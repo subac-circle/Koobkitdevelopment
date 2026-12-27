@@ -1,0 +1,1 @@
+-- rollback 0079: recreate live_matches without the is_duel column (drop view + 0050/0058 definition)

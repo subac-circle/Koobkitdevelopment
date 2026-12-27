@@ -1,0 +1,17 @@
+drop trigger if exists matches_rating on public.matches;
+drop trigger if exists tournaments_rating on public.tournaments;
+drop function if exists public.match_rating_changes(uuid);
+drop function if exists public.leaderboard(text, integer);
+drop function if exists public.rating_history(uuid, integer);
+drop function if exists public.player_progress(uuid);
+drop function if exists public._rating_on_tournament_finished();
+drop function if exists public._apply_tournament_win(uuid);
+drop function if exists public._rating_on_match_finished();
+drop function if exists public._apply_match_rating(uuid);
+drop function if exists public.level_title(integer);
+drop function if exists public.player_level(integer);
+drop function if exists public.rating_tier(integer);
+drop function if exists public._season_for(timestamptz);
+drop table if exists public.rating_events;
+drop table if exists public.player_ratings;
+drop table if exists public.seasons;
