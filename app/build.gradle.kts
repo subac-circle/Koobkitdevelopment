@@ -36,8 +36,8 @@ android {
         applicationId = "com.egerony.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 145
-        versionName = "1.25.0"
+        versionCode = 147
+        versionName = "1.25.2"
 
         // WebRTC native libs are large: ship only 64-bit ARM (all modern phones).
         // 64-bit AND 32-bit phones: many low-end phones (e.g. Samsung F13) run a 32-bit system and refuse an arm64-only APK

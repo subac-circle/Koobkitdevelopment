@@ -21,7 +21,7 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
-          printf '%s' "$LOCAL_PROPERTIES" > local.properties
+          printf '%s' "$LOCAL_PROPERTIES" | grep -v '^sdk.dir' > local.properties
           [ -n "$GOOGLE_SERVICES_JSON" ] && printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json || true
           mkdir -p ~/.android
           [ -n "$DEBUG_KEYSTORE_B64" ] && echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore || true
@@ -29,8 +29,16 @@ jobs:
       - name: Build
         run: gradle --no-daemon assembleDebug
 
+      - name: Name the APK with its version
+        id: v
+        run: |
+          VN=$(grep -m1 versionName app/build.gradle.kts | sed 's/[^0-9.]//g')
+          cp app/build/outputs/apk/debug/app-debug.apk "koobkit-$VN.apk"
+          echo "vn=$VN" >> "$GITHUB_OUTPUT"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -i "fingerprint" || true
+
       - uses: actions/upload-artifact@v4
         with:
-          name: koobkit-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: koobkit-${{ steps.v.outputs.vn }}
+          path: koobkit-${{ steps.v.outputs.vn }}.apk
           retention-days: 30
