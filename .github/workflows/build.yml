@@ -35,7 +35,11 @@ jobs:
           [ -n "$DEBUG_KEYSTORE_B64" ] && echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore || true
 
       - name: Build
-        run: gradle --no-daemon assembleDebug
+        env:
+          DEBUG_KEYSTORE_PATH: /home/runner/.android/debug.keystore
+        run: |
+          ls -la "$DEBUG_KEYSTORE_PATH" || echo "NO KEYSTORE FILE"
+          gradle --no-daemon assembleDebug
 
       - name: Name the APK with its version
         id: v
@@ -44,6 +48,9 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "koobkit-$VN.apk"
           echo "vn=$VN" >> "$GITHUB_OUTPUT"
           keytool -list -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -i "fingerprint" || true
+          APKSIGNER="$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)"
+          echo "APK SIGNED WITH:"
+          "$APKSIGNER" verify --print-certs "koobkit-$VN.apk" | grep -E "SHA-(1|256) digest" || true
 
       - uses: actions/upload-artifact@v4
         with:

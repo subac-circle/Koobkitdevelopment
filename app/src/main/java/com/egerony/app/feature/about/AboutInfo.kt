@@ -36,6 +36,7 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.25.7: GitHub APK wuxuu isticmaalaa furaha debug-ka Termux",
         "1.25.6: Google sign-in muujiyaa sababta marka la joojiyo",
         "1.25.5: Jiid-hoos wuxuu cusboonaysiiyaa posters-ka + bogga tartanka (15s)",
         "1.25.4: Auto-refresh 3 ilbiriqsi -> 5 daqiiqo (liisaska)",

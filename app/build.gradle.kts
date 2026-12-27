@@ -36,8 +36,8 @@ android {
         applicationId = "com.egerony.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 151
-        versionName = "1.25.6"
+        versionCode = 152
+        versionName = "1.25.7"
 
         // WebRTC native libs are large: ship only 64-bit ARM (all modern phones).
         // 64-bit AND 32-bit phones: many low-end phones (e.g. Samsung F13) run a 32-bit system and refuse an arm64-only APK
@@ -60,6 +60,15 @@ android {
     }
 
     signingConfigs {
+        // GitHub Actions: sign the debug APK with the SAME debug key as Termux (path given by the workflow). Termux: unchanged.
+        System.getenv("DEBUG_KEYSTORE_PATH")?.takeIf { File(it).exists() }?.let { path ->
+            getByName("debug") {
+                storeFile = File(path)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         if (hasReleaseKey) {
             create("release") {
                 storeFile = File(keystoreProps.getProperty("storeFile"))
