@@ -36,6 +36,7 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.25.3: Saxid GitHub build (setup-android)",
         "1.25.2: GitHub Actions build (APK-ga cusub ayaa laga dhisaa GitHub)",
         "1.25.1: Saxid qalad build (TextWrap)",
         "1.25.0: Luqad buuxda (Soomaali/English/Carabi) + tartan furan wuxuu leeyahay sawirka koobka weyn",
