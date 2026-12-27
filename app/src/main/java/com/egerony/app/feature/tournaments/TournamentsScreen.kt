@@ -1,5 +1,6 @@
 package com.egerony.app.feature.tournaments
 
+import com.egerony.app.core.ui.REFRESH_MS
 import com.egerony.app.core.ui.PollEffect
 import com.egerony.app.feature.posters.PosterKind
 import com.egerony.app.feature.posters.TournamentPoster
@@ -111,7 +112,7 @@ fun TournamentsScreen(
     val liveIds by viewModel.liveIds.collectAsStateWithLifecycle()
     val posters = rememberPosters()
 
-    PollEffect(intervalMs = 3_000L) {
+    PollEffect(intervalMs = REFRESH_MS) {
         viewModel.refreshLive()
         when (view) { 0 -> viewModel.refresh(game); 1 -> viewModel.refreshMine(); else -> viewModel.refreshHistory() }
     }
@@ -213,7 +214,7 @@ fun TournamentsScreen(
                 Text("Compete \u2022 Win \u2022 Be the Champion", color = EgTextMuted, fontSize = 14.sp)
             }
         }
-        RefreshBox(onRefresh = { when (view) { 0 -> viewModel.refresh(game); 1 -> viewModel.refreshMine(); else -> viewModel.refreshHistory() } }) {
+        RefreshBox(onRefresh = { posters.refresh(); when (view) { 0 -> viewModel.refresh(game); 1 -> viewModel.refreshMine(); else -> viewModel.refreshHistory() } }) {
 LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),

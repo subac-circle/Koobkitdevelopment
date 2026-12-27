@@ -1,5 +1,6 @@
 package com.egerony.app.feature.posters
 
+import com.egerony.app.core.ui.REFRESH_MS
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -130,7 +131,8 @@ class PostersViewModel(
 class PosterState(
     val live: Map<String, LiveGameMatch>,
     val watching: Set<String>,
-    val toggle: (Tournament) -> Unit
+    val toggle: (Tournament) -> Unit,
+    val refresh: () -> Unit = {}
 )
 
 /** Call once per screen: loads (and every 15 s refreshes) the LIVE matches and my "notify me" list. */
@@ -141,8 +143,8 @@ fun rememberPosters(): PosterState {
     val watching by vm.watching.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { while (true) { vm.refresh(); delay(3_000L) } }
-    return PosterState(live, watching) { t ->
+    LaunchedEffect(Unit) { while (true) { vm.refresh(); delay(REFRESH_MS) } }
+    return PosterState(live, watching, refresh = { vm.refresh() }, toggle = { t ->
         scope.launch {
             val was = t.id in watching
             runCatching { vm.toggleWatch(t.id) }
@@ -151,7 +153,7 @@ fun rememberPosters(): PosterState {
                 }
                 .onFailure { Toast.makeText(context, it.toUserMessage(), Toast.LENGTH_SHORT).show() }
         }
-    }
+    })
 }
 
 /** One poster for a tournament (call only when [posterKind] is not NONE). */

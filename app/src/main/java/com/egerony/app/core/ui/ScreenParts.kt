@@ -52,6 +52,9 @@ fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+/** How often the list screens (Home, Tournaments, Matches, Live list) refresh by themselves: 5 minutes. They also refresh when opened. */
+const val REFRESH_MS = 300_000L
+
 /**
  * Calls [onTick] immediately and then every [intervalMs] while the screen is visible
  * (STARTED). Stops in the background, so it does not drain battery or data.

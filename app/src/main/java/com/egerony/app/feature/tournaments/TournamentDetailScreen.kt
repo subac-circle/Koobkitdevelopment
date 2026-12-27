@@ -1,5 +1,6 @@
 package com.egerony.app.feature.tournaments
 
+import com.egerony.app.core.ui.RefreshBox
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,7 +85,7 @@ fun TournamentDetailScreen(
     var confirmStartAll by rememberSaveable { mutableStateOf(false) }
 
     // The page keeps itself up to date (a player must see it the moment the tournament starts).
-    PollEffect(intervalMs = 3_000L) { viewModel.refresh() }
+    PollEffect(intervalMs = 15_000L) { viewModel.refresh() }
     LaunchedEffect(ui.startedMatchId) {
         val id = ui.startedMatchId
         if (id != null) {
@@ -140,6 +141,7 @@ fun TournamentDetailScreen(
             if (t.game == Game.SPORT) "Kooxaha" else "Ciyaartoyda"
         )
 
+        RefreshBox(onRefresh = { viewModel.refresh() }) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -355,6 +357,7 @@ fun TournamentDetailScreen(
                     }
                 }
             }
+        }
         }
     }
 }

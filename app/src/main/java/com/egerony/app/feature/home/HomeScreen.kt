@@ -1,5 +1,6 @@
 package com.egerony.app.feature.home
 
+import com.egerony.app.core.ui.REFRESH_MS
 import com.egerony.app.core.ui.PollEffect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -125,7 +126,7 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extra by viewModel.extra.collectAsStateWithLifecycle()
     val posters = rememberPosters()
-    PollEffect(intervalMs = 3_000L) { viewModel.refresh() }
+    PollEffect(intervalMs = REFRESH_MS) { viewModel.refresh() }
     val all = state.data.orEmpty()
     val top = HomeViewModel.top4(all)
     // A tournament whose organizer paid for "Soo bandhig" goes first; otherwise the popular one as before.
@@ -149,7 +150,7 @@ fun HomeScreen(
                 )
             }
     ) {
-        RefreshBox(onRefresh = { viewModel.refresh() }) {
+        RefreshBox(onRefresh = { viewModel.refresh(); posters.refresh() }) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),

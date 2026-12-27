@@ -1,5 +1,6 @@
 package com.egerony.app.feature.live
 
+import com.egerony.app.core.ui.REFRESH_MS
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.border
@@ -180,8 +181,8 @@ fun LiveGamesScreen(
     val viewers by viewModel.viewers.collectAsStateWithLifecycle()
     val events by viewModel.events.collectAsStateWithLifecycle()
     val duels by viewModel.duels.collectAsStateWithLifecycle()
-    PollEffect(intervalMs = 3_000L) { viewModel.refresh() }
-    PollEffect(intervalMs = 3_000L) { viewModel.refreshDuels() }
+    PollEffect(intervalMs = REFRESH_MS) { viewModel.refresh() }
+    PollEffect(intervalMs = REFRESH_MS) { viewModel.refreshDuels() }
     PollEffect(intervalMs = 15_000L) { viewModel.refreshViewers() }
     PollEffect(intervalMs = 60_000L) { viewModel.refreshEvents() }
 
@@ -308,7 +309,7 @@ fun LiveTournamentScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val viewers by viewModel.viewers.collectAsStateWithLifecycle()
-    PollEffect(intervalMs = 3_000L) { viewModel.refresh() }
+    PollEffect(intervalMs = REFRESH_MS) { viewModel.refresh() }
     PollEffect(intervalMs = 15_000L) { viewModel.refreshViewers() }
     val matches = state.data?.filter { it.tournamentId == tournamentId }
     Column(modifier = modifier.fillMaxSize()) {

@@ -1,5 +1,6 @@
 package com.egerony.app.feature.matches
 
+import com.egerony.app.core.ui.REFRESH_MS
 import com.egerony.app.core.ui.PollEffect
 import com.egerony.app.feature.posters.PosterKind
 import com.egerony.app.feature.posters.TournamentPoster
@@ -150,7 +151,7 @@ fun MatchesHubScreen(
     val liveIds by viewModel.liveIds.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val posters = rememberPosters()
-    PollEffect(intervalMs = 3_000L) { viewModel.refresh() }
+    PollEffect(intervalMs = REFRESH_MS) { viewModel.refresh() }
     val people by viewModel.people.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(startTab.coerceIn(0, 2)) }
 
@@ -166,7 +167,7 @@ fun MatchesHubScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         KkTopBar(title = "Matches", onBack = onBack)
-        RefreshBox(onRefresh = { viewModel.refresh() }) {
+        RefreshBox(onRefresh = { viewModel.refresh(); posters.refresh() }) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),

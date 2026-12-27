@@ -36,6 +36,8 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.25.5: Jiid-hoos wuxuu cusboonaysiiyaa posters-ka + bogga tartanka (15s)",
+        "1.25.4: Auto-refresh 3 ilbiriqsi -> 5 daqiiqo (liisaska)",
         "1.25.3: Saxid GitHub build (setup-android)",
         "1.25.2: GitHub Actions build (APK-ga cusub ayaa laga dhisaa GitHub)",
         "1.25.1: Saxid qalad build (TextWrap)",
