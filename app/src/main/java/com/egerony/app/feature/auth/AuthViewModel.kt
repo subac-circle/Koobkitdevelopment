@@ -204,7 +204,9 @@ class AuthViewModel(private val repo: AuthRepository?) : ViewModel() {
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: GetCredentialCancellationException) {
-                // the person closed the Google sheet: nothing to say
+                // the person closed the Google sheet, OR Google refused (wrong SHA-1 / client): keep the reason so it can be seen
+                ErrorLog.record(ex)
+                fail("Google waa la joojiyay (" + (ex.errorMessage?.toString() ?: ex.type) + "). Haddii aadan laftaadu xidhin, tag About > Dir qaladka oo noo soo dir.")
             } catch (ex: NoCredentialException) {
                 ErrorLog.record(ex)
                 fail("Google ma helin akoon la isticmaali karo. Hubi in telefoonkaaga ku jiro akoon Google, kadibna isku day mar kale.")
