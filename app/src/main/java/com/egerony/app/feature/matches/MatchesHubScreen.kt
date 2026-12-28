@@ -201,9 +201,14 @@ fun MatchesHubScreen(
                     items(shown, key = { t -> "hub-$tab-" + t.id }) { t ->
                         when (tab) {
                             0 -> {
-                                val kind = posterKind(t, null, cards[t.id])
-                                if (kind != PosterKind.NONE) TournamentPoster(t, kind, posters, cards[t.id], onOpen = { onOpenTournament(t.id) }, onOpenResult = { onOpenResult(t.id) })
-                                else FinishedCard(t, cards[t.id], people[t.id].orEmpty(), viewModel.myId, onOpenTournament, onOpenProfile)
+                                val c0 = cards[t.id]
+                                if (c0 != null && c0.hasFinal) {
+                                    ResultGroup(t, c0, onClick = { onOpenResult(t.id) })
+                                } else {
+                                    val kind = posterKind(t, null, c0)
+                                    if (kind != PosterKind.NONE) TournamentPoster(t, kind, posters, c0, onOpen = { onOpenTournament(t.id) }, onOpenResult = { onOpenResult(t.id) })
+                                    else FinishedCard(t, c0, people[t.id].orEmpty(), viewModel.myId, onOpenTournament, onOpenProfile)
+                                }
                             }
                             1 -> {
                                 val kind = posterKind(t, posters.live[t.id], null)
@@ -414,6 +419,62 @@ private fun UpcomingCard(
                 PeopleRow(refs, onOpenProfile)
             }
             DarkButton("View Details", onClick = { onOpen(t.id) }, modifier = Modifier.fillMaxWidth(), height = 46.dp)
+        }
+    }
+}
+
+
+/** A finished tournament as a compact list card (same look as Live Sports): header = tournament name + date, row = player | score FT | player. */
+@Composable
+private fun ResultGroup(t: Tournament, c: TournamentCard, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    val homeWon = c.winnerName != null && c.winnerName == c.homeName
+    val awayWon = c.winnerName != null && c.winnerName == c.awayName
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(EgSurface)
+            .border(1.dp, com.egerony.app.core.theme.EgOutline, shape)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(com.egerony.app.core.theme.EgSurfaceHigh)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                t.name, color = EgTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+            )
+            val day = t.createdAt?.take(10)
+            if (!day.isNullOrBlank()) Text(day, color = EgTextMuted, fontSize = 12.sp)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                c.homeName.orEmpty(), color = EgTextPrimary, fontSize = 15.sp,
+                fontWeight = if (homeWon) FontWeight.ExtraBold else FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            AvatarImage(c.homePhoto, c.homeName.orEmpty(), 28.dp)
+            Column(modifier = Modifier.width(76.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${c.homeScore ?: 0} - ${c.awayScore ?: 0}", color = EgTextPrimary, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text("FT", color = EgTextMuted, fontSize = 11.sp, maxLines = 1)
+            }
+            AvatarImage(c.awayPhoto, c.awayName.orEmpty(), 28.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                c.awayName.orEmpty(), color = EgTextPrimary, fontSize = 15.sp,
+                fontWeight = if (awayWon) FontWeight.ExtraBold else FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+            )
         }
     }
 }
