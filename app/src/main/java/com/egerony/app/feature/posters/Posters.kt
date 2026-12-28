@@ -357,6 +357,13 @@ fun FinishedPoster(t: Tournament, card: TournamentCard, onClick: () -> Unit, mod
                 modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // which tournament this result belongs to (name + date, so equal names are still told apart)
+                Text(
+                    t.name.uppercase() + (t.createdAt?.take(10)?.let { "  \u00B7  $it" } ?: ""),
+                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().background(Color(0x66000000), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+                Spacer(Modifier.height(4.dp))
                 // players + wordmark
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     PosterPlayer(card.homePhoto, card.homeName, EfBlue, circle, Modifier.weight(1f))

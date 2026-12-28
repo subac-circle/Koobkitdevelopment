@@ -36,6 +36,7 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.27.1: Kaarka natiijada wuxuu muujiyaa magaca tartanka + taariikhda",
         "1.27.0: Release build (R8) = APK yar + deg-deg; hubinta ammaanka DB",
         "1.26.0: Wizard-ka tartanka wuxuu muujiyaa \"Bilaash\" (wajiga 1aad)",
         "1.25.7: GitHub APK wuxuu isticmaalaa furaha debug-ka Termux",
