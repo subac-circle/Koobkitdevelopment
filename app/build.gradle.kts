@@ -36,8 +36,8 @@ android {
         applicationId = "com.egerony.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 153
-        versionName = "1.26.0"
+        versionCode = 154
+        versionName = "1.27.0"
 
         // WebRTC native libs are large: ship only 64-bit ARM (all modern phones).
         // 64-bit AND 32-bit phones: many low-end phones (e.g. Samsung F13) run a 32-bit system and refuse an arm64-only APK
@@ -81,9 +81,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            // without a keystore the release APK is simply unsigned (assembleRelease still works, it just cannot be installed)
-            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
+            // R8: smaller + faster APK. Same signing key as the debug builds (so installs update in place and Google sign-in keeps working).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 

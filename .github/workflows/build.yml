@@ -39,21 +39,27 @@ jobs:
           DEBUG_KEYSTORE_PATH: /home/runner/.android/debug.keystore
         run: |
           ls -la "$DEBUG_KEYSTORE_PATH" || echo "NO KEYSTORE FILE"
-          gradle --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug assembleRelease
 
       - name: Name the APK with its version
         id: v
         run: |
           VN=$(grep -m1 versionName app/build.gradle.kts | sed 's/[^0-9.]//g')
           cp app/build/outputs/apk/debug/app-debug.apk "koobkit-$VN.apk"
+          cp app/build/outputs/apk/release/app-release.apk "koobkit-$VN-release.apk"
           echo "vn=$VN" >> "$GITHUB_OUTPUT"
           keytool -list -keystore ~/.android/debug.keystore -storepass android 2>/dev/null | grep -i "fingerprint" || true
           APKSIGNER="$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)"
           echo "APK SIGNED WITH:"
           "$APKSIGNER" verify --print-certs "koobkit-$VN.apk" | grep -E "SHA-(1|256) digest" || true
+          echo "RELEASE APK SIGNED WITH:"
+          "$APKSIGNER" verify --print-certs "koobkit-$VN-release.apk" | grep -E "SHA-(1|256) digest" || true
+          ls -la koobkit-$VN*.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: koobkit-${{ steps.v.outputs.vn }}
-          path: koobkit-${{ steps.v.outputs.vn }}.apk
+          path: |
+            koobkit-${{ steps.v.outputs.vn }}.apk
+            koobkit-${{ steps.v.outputs.vn }}-release.apk
           retention-days: 30
