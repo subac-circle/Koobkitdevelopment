@@ -298,6 +298,7 @@ fun OrganizerWizardScreen(
                         SummaryLine("Ciyaartoyda", count.ifBlank { "?" })
                         SummaryLine("Nooca", FORMAT_LABELS[formatIndex] + if (formatIndex != 0 && twoLegs) " (laba wareeg)" else "")
                         SummaryLine("Match format", details.matchFormat.replace("best_of_", "Best of "))
+                        SummaryLine("Qiimaha", "Bilaash (lacag lama bixiyo)")
                         SummaryLine("Cidda arki karta", if (isPrivate) "Private" else "Public")
                         SummaryLine("Codsiyada", if (approval) "Aniga ayaa aqbalaya" else "Qof walba toos")
                         SummaryLine("Referee", if (iAmReferee) "Aniga" else "Referee-yada Koobkit")
@@ -307,6 +308,10 @@ fun OrganizerWizardScreen(
                     Text(
                         "Ha gelin password, lambar kaar ama xog gaar ah. Tartamada xun ama khiyaano ah waa la tirtiri karaa.",
                         style = MaterialTheme.typography.bodySmall, color = EgTextMuted
+                    )
+                    Text(
+                        "Tartankan waa bilaash: ciyaartoy kasta wuxuu ku biiri karaa isagoo aan lacag bixin.",
+                        style = MaterialTheme.typography.bodySmall, color = EgGreen
                     )
                     FormMessage(ui.error, null)
                     WideButton(
