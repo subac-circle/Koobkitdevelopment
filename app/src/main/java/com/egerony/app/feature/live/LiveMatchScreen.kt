@@ -224,6 +224,13 @@ fun LiveMatchScreen(
     val endScope = rememberCoroutineScope()
     var capturing by remember { mutableStateOf(false) }
     var isStaffUser by remember { mutableStateOf(false) }
+    // "the match is over" (a player sent his final screenshot): everybody stops sharing, organizer / referee enter the score
+    var resultAsked by remember { mutableStateOf(false) }
+    var sentMine by remember { mutableStateOf(false) }
+    var confirmResult by remember { mutableStateOf(false) }
+    var resultBusy by remember { mutableStateOf(false) }
+    var showShots by remember { mutableStateOf(false) }
+    LaunchedEffect(localVideo) { viewModel.keepFrames(localVideo) }
     var confirmStop by remember { mutableStateOf(false) }
     var stopReason by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
@@ -233,7 +240,9 @@ fun LiveMatchScreen(
     LaunchedEffect(viewModel.matchId) {
         while (true) {
             kotlinx.coroutines.delay(3_000L)
-            val st = runCatching { container.statsRepository.matchDetails(viewModel.matchId)?.status }.getOrNull()
+            val det = runCatching { container.statsRepository.matchDetails(viewModel.matchId) }.getOrNull()
+            val st = det?.status
+            if (det != null) resultAsked = det.resultRequested && det.status == "live"
             if (st != null && st != "live") {
                 viewModel.matchEnded()
                 android.widget.Toast.makeText(ctx, if (st == "finished") "Ciyaarta waa dhammaatay" else "LIVE-ka waa la joojiyay", android.widget.Toast.LENGTH_LONG).show()
@@ -242,6 +251,52 @@ fun LiveMatchScreen(
             }
         }
     }
+    LaunchedEffect(resultAsked) {
+        if (!resultAsked) { sentMine = false; return@LaunchedEffect }
+        if (ui.role == "player") {
+            // the other player said the match is over: my last picture goes in too, then my screen share stops
+            if (!sentMine) {
+                sentMine = true
+                runCatching { viewModel.sendFinalPicture(container.statsRepository) }
+            }
+            viewModel.matchEnded()
+            android.widget.Toast.makeText(ctx, "Ciyaartu waa dhammaatay. Referee-ga/abaabulaha ayaa natiijada qorayaa.", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    if (confirmResult) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { if (!resultBusy) confirmResult = false },
+            title = { Text("Ciyaarta ma dhammaatay?") },
+            text = {
+                Text(
+                    "Sawirka ugu dambeeya ee shaashaddaada ayaa loo dirayaa referee-ga iyo abaabulaha, LIVE-kana waa joogsanayaa. " +
+                        "Waxay qoraan natiijada iyagoo sawirka eegaya. Hubi inaad ciyaarta dhammeysay."
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = !resultBusy, onClick = {
+                    resultBusy = true
+                    endScope.launch {
+                        val ok = try { viewModel.sendFinalPicture(container.statsRepository) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+                            android.widget.Toast.makeText(ctx, e.toUserMessage(), android.widget.Toast.LENGTH_LONG).show(); null
+                        }
+                        resultBusy = false
+                        confirmResult = false
+                        if (ok == true) {
+                            sentMine = true
+                            resultAsked = true
+                            viewModel.matchEnded()
+                            android.widget.Toast.makeText(ctx, "\u2705 Waa la diray. Referee-ga/abaabulaha ayaa natiijada qorayaa.", android.widget.Toast.LENGTH_LONG).show()
+                        } else if (ok == false) {
+                            android.widget.Toast.makeText(ctx, "Sawir lama helin. Ku laabo ciyaarta ilbiriqsi, kadibna isku day mar kale.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }) { Text(if (resultBusy) "..." else "Haa, dhammaatay") }
+            },
+            dismissButton = { TextButton(enabled = !resultBusy, onClick = { confirmResult = false }) { Text("Maya") } }
+        )
+    }
+    if (showShots) EvidenceDialog(viewModel.matchId) { showShots = false }
     if (confirmStop) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmStop = false },
@@ -358,6 +413,26 @@ fun LiveMatchScreen(
             matchId = viewModel.matchId,
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
         )
+        if (resultAsked && ui.role == "referee") Column(
+            modifier = Modifier.align(Alignment.Center).padding(24.dp)
+                .background(androidx.compose.ui.graphics.Color(0xE6000000), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "\uD83D\uDCF8 Ciyaartoy ayaa sheegay inay ciyaartu dhammaatay",
+                color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.titleMedium
+            )
+            TextButton(onClick = { showShots = true }) { Text("\uD83D\uDCF8 Arag sawirka natiijada", color = EgGreen) }
+            TextButton(onClick = { onFinishMatch() }) { Text("\u2705 Qor natiijada", color = EgGreen) }
+            TextButton(onClick = {
+                endScope.launch {
+                    runCatching { container.statsRepository.resumeMatch(viewModel.matchId) }
+                        .onSuccess { resultAsked = false }
+                        .onFailure { android.widget.Toast.makeText(ctx, it.toUserMessage(), android.widget.Toast.LENGTH_LONG).show() }
+                }
+            }) { Text("Ciyaartu ma dhammaan: sii wad", color = EgTextMuted) }
+        }
         score?.let { sc ->
             if (ui.role == "referee") {
                 // referee: A on top, B at the bottom: only "+" and "-" buttons, hidden after 5 s
@@ -541,6 +616,16 @@ fun LiveMatchScreen(
                             )
                         }
                     }
+                    if (resultAsked) EgCard(modifier = Modifier.fillMaxWidth()) {
+                        Text("\u2705 Natiijada waa la diray", style = MaterialTheme.typography.titleMedium, color = EgTextPrimary)
+                        Text(
+                            "Referee-ga/abaabulaha ayaa natiijada qorayaa isagoo sawirka eegaya. Haddii ciyaartu dhammaan, wuu sii wadi karaa.",
+                            style = MaterialTheme.typography.bodyMedium, color = EgTextMuted
+                        )
+                    } else if (live.sharing) WideButton(
+                        text = "\uD83D\uDCF8 Ciyaarta waa dhammaatay: u dir natiijada",
+                        onClick = { confirmResult = true }
+                    )
                     EgCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = if (live.sharing) "Waad wadaagaysaa shaashadda" else "Diyaar u ah wadaagista",

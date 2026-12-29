@@ -65,6 +65,7 @@ fun RefereeScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
     var resultFor by remember { mutableStateOf<RefereeMatch?>(null) }
+    var shotsFor by remember { mutableStateOf<String?>(null) }
     PollEffect(intervalMs = 20_000L) { viewModel.refresh() }
 
     val data = state.data
@@ -102,6 +103,8 @@ fun RefereeScreen(
                         RefMatchCard(m) {
                             WideOutlinedButton(text = "Fur LIVE", onClick = { onOpenLive(m.id) })
                             Spacer(Modifier.height(8.dp))
+                            WideOutlinedButton(text = "\uD83D\uDCF8 Caddaymaha / sawirka natiijada", onClick = { shotsFor = m.id })
+                            Spacer(Modifier.height(8.dp))
                             WideButton(text = "Dhig natiijada", onClick = { resultFor = m }, loading = acting)
                         }
                     }
@@ -125,6 +128,7 @@ fun RefereeScreen(
         }
     }
 
+    shotsFor?.let { id -> com.egerony.app.feature.live.EvidenceDialog(id) { shotsFor = null } }
     val match = resultFor
     if (match != null) {
         LaunchedEffect(match.id) { viewModel.loadGoals(match.id) }

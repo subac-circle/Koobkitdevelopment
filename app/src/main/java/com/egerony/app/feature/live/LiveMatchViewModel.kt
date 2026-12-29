@@ -414,6 +414,7 @@ class LiveMatchViewModel(
 
     /** Watchers leave when the screen closes; a sharing player stays connected. */
     override fun onCleared() {
+        frameKeeper.detach()
         if (cameraMode) {
             // leaving the screen stops the camera: tell the server even though this scope is closing
             if (sharingStarted) repo.setSharingDetached(matchId, false)
@@ -422,6 +423,20 @@ class LiveMatchViewModel(
             controller.disconnect()
         }
         super.onCleared()
+    }
+
+    private val frameKeeper = com.egerony.app.data.live.LatestFrameKeeper()
+
+    /** Keeps the last good picture of my own shared screen (null = stop). */
+    fun keepFrames(track: io.livekit.android.room.track.VideoTrack?) = frameKeeper.attach(track)
+
+    /** Player: send the last good picture of my screen as the final screenshot. true = sent. */
+    suspend fun sendFinalPicture(statsRepo: com.egerony.app.data.stats.StatsRepository): Boolean {
+        val jpeg = frameKeeper.latest()
+            ?: controller.localVideo.value?.let { com.egerony.app.data.live.FrameGrabber.grab(it, 2_500L) }
+            ?: return false
+        statsRepo.requestResult(matchId, jpeg)
+        return true
     }
 
     /** Referee: one picture of every player's shared screen, saved as evidence next to the score entered now. Returns how many were saved. */

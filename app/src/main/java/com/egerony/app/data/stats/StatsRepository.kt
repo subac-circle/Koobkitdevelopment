@@ -74,7 +74,8 @@ data class MatchDetails(
     @SerialName("match_format") val matchFormat: String? = null,
     val game: String = "", @SerialName("is_duel") val isDuel: Boolean = false,
     val referee: String? = null, val comments: Int = 0,
-    @SerialName("can_card") val canCard: Boolean = false
+    @SerialName("can_card") val canCard: Boolean = false,
+    @SerialName("result_requested") val resultRequested: Boolean = false
 )
 
 @Serializable
@@ -183,6 +184,21 @@ class StatsRepository(private val clientProvider: () -> SupabaseClient) {
             put("p_path", path)
             put("p_kind", kind)
         })
+    }
+
+    /** Player: "the match is over" + the last picture of my screen. The players stop sharing; organizer / referee enter the score. */
+    suspend fun requestResult(matchId: String, jpeg: ByteArray) {
+        val path = "$matchId/${System.currentTimeMillis()}_p.jpg"
+        client.storage.from("match-evidence").upload(path, jpeg)
+        client.postgrest.rpc("match_result_request", buildJsonObject {
+            put("p_match", matchId)
+            put("p_path", path)
+        })
+    }
+
+    /** Organizer / referee: the request was a mistake, the match goes on. */
+    suspend fun resumeMatch(matchId: String) {
+        client.postgrest.rpc("match_result_resume", buildJsonObject { put("p_match", matchId) })
     }
 
     suspend fun evidence(matchId: String): List<EvidenceItem> =

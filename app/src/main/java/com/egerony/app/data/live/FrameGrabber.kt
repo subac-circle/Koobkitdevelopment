@@ -33,7 +33,30 @@ object FrameGrabber {
         }
     }
 
-    private fun toJpeg(frame: VideoFrame): ByteArray? {
+    /** True when the picture is (nearly) black: the shared app is not on screen. */
+    internal fun isDark(frame: VideoFrame): Boolean {
+        val i420 = frame.buffer.toI420() ?: return true
+        try {
+            val y = i420.dataY
+            var sum = 0L
+            var n = 0
+            var row = 0
+            while (row < i420.height) {
+                var col = 0
+                while (col < i420.width) {
+                    sum += (y.get(row * i420.strideY + col).toInt() and 0xFF)
+                    n++
+                    col += 16
+                }
+                row += 16
+            }
+            return n == 0 || sum / n < 14
+        } finally {
+            i420.release()
+        }
+    }
+
+    internal fun toJpeg(frame: VideoFrame): ByteArray? {
         val i420 = frame.buffer.toI420() ?: return null
         try {
             val w = i420.width
@@ -68,4 +91,40 @@ object FrameGrabber {
             i420.release()
         }
     }
+}
+
+
+/**
+ * Keeps the LAST good picture of a video track in memory (one JPEG, a new one at most every 2 s, black pictures are ignored).
+ * The player's own screen: when he taps "match finished" the game is no longer on screen, so the last picture seen while it was is used.
+ */
+class LatestFrameKeeper {
+    @Volatile private var jpeg: ByteArray? = null
+    @Volatile private var lastAt = 0L
+    private var track: VideoTrack? = null
+    private val sink = object : VideoSink {
+        override fun onFrame(frame: VideoFrame) {
+            val now = System.currentTimeMillis()
+            if (now - lastAt < 2_000L) return
+            lastAt = now
+            try {
+                if (FrameGrabber.isDark(frame)) return
+                FrameGrabber.toJpeg(frame)?.let { jpeg = it }
+            } catch (_: Throwable) { }
+        }
+    }
+
+    fun attach(t: VideoTrack?) {
+        if (t === track) return
+        detach()
+        track = t
+        if (t != null) try { t.addRenderer(sink) } catch (_: Throwable) { }
+    }
+
+    fun detach() {
+        track?.let { try { it.removeRenderer(sink) } catch (_: Throwable) { } }
+        track = null
+    }
+
+    fun latest(): ByteArray? = jpeg
 }

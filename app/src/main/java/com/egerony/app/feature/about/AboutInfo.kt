@@ -36,6 +36,7 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.28.0: Ciyaartoy kasta wuxuu u diri karaa sawirka natiijada; referee/abaabulaha ayaa qora natiijada (LIVE-ka daawasho looma baahna)",
         "1.27.2: Matches > Dhamaaday: natiijooyinka waa liis sida Live Sports (magaca tartanka + ciyaartoyda)",
         "1.27.1: Kaarka natiijada wuxuu muujiyaa magaca tartanka + taariikhda",
         "1.27.0: Release build (R8) = APK yar + deg-deg; hubinta ammaanka DB",
