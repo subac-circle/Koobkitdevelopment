@@ -228,8 +228,8 @@ fun HomeScreen(
                     }
                 }
 
-                // shown ONLY when there is no tournament at all (data loaded and the list is empty)
-                if (state.data != null && all.isEmpty()) {
+                // shown ONLY when there is nothing to show: data loaded and no open / running tournament (finished ones do not count)
+                if (state.data != null && featured == null) {
                     item { NoTournamentsHero(onCreateTournament) }
                 }
                 extra.profile?.let { p ->

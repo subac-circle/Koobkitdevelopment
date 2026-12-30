@@ -36,6 +36,7 @@ object AboutInfo {
 
     /** Latest changes, newest first. Add a line when something new is released. */
     val WHATS_NEW = listOf(
+        "1.29.1: \"No Tournaments Yet\" wuxuu soo baxaa marka tartan furan/socda la'aan yahay",
         "1.29.0: Home cusub: hero banner, 5 kaar ciyaaraha, Quick Match; \"No Tournaments Yet\" kaliya marka tartan la'aan yahay",
         "1.28.0: Ciyaartoy kasta wuxuu u diri karaa sawirka natiijada; referee/abaabulaha ayaa qora natiijada (LIVE-ka daawasho looma baahna)",
         "1.27.2: Matches > Dhamaaday: natiijooyinka waa liis sida Live Sports (magaca tartanka + ciyaartoyda)",
