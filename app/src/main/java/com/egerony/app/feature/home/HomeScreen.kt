@@ -60,7 +60,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +81,9 @@ import com.egerony.app.core.theme.EgTextMuted
 import com.egerony.app.core.theme.EgTextPrimary
 import com.egerony.app.core.ui.AvatarImage
 import com.egerony.app.core.ui.DarkButton
+import com.egerony.app.core.ui.GoldButton
+import com.egerony.app.core.ui.iconRes
+import com.egerony.app.core.theme.EgOnGreen
 import com.egerony.app.core.ui.FeatureCard
 import com.egerony.app.core.ui.GameCard
 import com.egerony.app.core.ui.GoldButton
@@ -120,6 +125,7 @@ fun HomeScreen(
     onOpenProfile: () -> Unit = {},
     onOpenCreator: (String) -> Unit = {},
     onOpenQuickMatch: () -> Unit = {},
+    onCreateTournament: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
@@ -170,62 +176,27 @@ fun HomeScreen(
                     }
                 }
 
-                extra.profile?.let { p ->
-                    item {
-                        KkCard(onClick = onOpenProfile) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(64.dp)
-                                        .clip(CircleShape)
-                                        .padding(3.dp)
-                                ) { AvatarImage(p.avatarUrl, p.displayName, 56.dp) }
-                                Spacer(Modifier.width(14.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(p.displayName, color = EgTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (p.username.isNotBlank()) Text("@" + p.username, color = EgGreen, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("Continue competing", color = EgTextMuted, fontSize = 13.sp)
-                                }
-                                if (extra.played > 0) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("\uD83C\uDFC6 ${extra.wins}", color = EgTextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text("Wins", color = EgTextMuted, fontSize = 13.sp)
-                                    }
-                                }
-                                Text("  \u203A", color = EgTextMuted, fontSize = 26.sp)
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    val live = extra.live
-                    if (live != null && usesPoster(live.game)) {
-                        com.egerony.app.feature.live.LiveMatchThumbnail(
-                            match = live, onClick = { onOpenLive(live.id) }, viewers = extra.liveViewers
-                        )
-                    } else if (live != null) {
-                        LiveNowCard(
-                            title = (live.homeName ?: "?") + " vs " + (live.awayName ?: "?"),
-                            score = "${live.homeScore} - ${live.awayScore}",
-                            viewers = extra.liveViewers,
-                            more = extra.liveCount - 1,
-                            onWatch = { onOpenLive(live.id) }
-                        )
-                    } else {
-                        KkCard(glow = false, onClick = onOpenTournaments) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("Hadda LIVE ma jiro", color = EgTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("Arena-ku weli wuu sugayaa ciyaarta xigta.", color = EgTextMuted, fontSize = 13.sp)
-                                }
-                                DarkButton("Eeg Tartanada", onClick = onOpenTournaments)
-                            }
-                        }
-                    }
-                }
-
+                item { HeroBanner(onJoin = onOpenTournaments) }
+                item { GameTiles(onOpenGame) }
                 item { QuickMatchCard(onOpenQuickMatch) }
+                extra.live?.let { live ->
+                    item {
+                        if (usesPoster(live.game)) {
+                            com.egerony.app.feature.live.LiveMatchThumbnail(
+                                match = live, onClick = { onOpenLive(live.id) }, viewers = extra.liveViewers
+                            )
+                        } else {
+                            LiveNowCard(
+                                title = (live.homeName ?: "?") + " vs " + (live.awayName ?: "?"),
+                                score = "${live.homeScore} - ${live.awayScore}",
+                                viewers = extra.liveViewers,
+                                more = extra.liveCount - 1,
+                                onWatch = { onOpenLive(live.id) }
+                            )
+                        }
+                    }
+                }
+
 
                 featured?.let { t ->
                     item {
@@ -252,6 +223,38 @@ fun HomeScreen(
                                 } else {
                                     TopTournamentCard(t, onClick = { onOpenTournament(t.id) }, modifier = Modifier.width(220.dp))
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // shown ONLY when there is no tournament at all (data loaded and the list is empty)
+                if (state.data != null && all.isEmpty()) {
+                    item { NoTournamentsHero(onCreateTournament) }
+                }
+                extra.profile?.let { p ->
+                    item {
+                        KkCard(onClick = onOpenProfile) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(CircleShape)
+                                        .padding(3.dp)
+                                ) { AvatarImage(p.avatarUrl, p.displayName, 56.dp) }
+                                Spacer(Modifier.width(14.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(p.displayName, color = EgTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (p.username.isNotBlank()) Text("@" + p.username, color = EgGreen, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Continue competing", color = EgTextMuted, fontSize = 13.sp)
+                                }
+                                if (extra.played > 0) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("\uD83C\uDFC6 ${extra.wins}", color = EgTextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text("Wins", color = EgTextMuted, fontSize = 13.sp)
+                                    }
+                                }
+                                Text("  \u203A", color = EgTextMuted, fontSize = 26.sp)
                             }
                         }
                     }
@@ -316,24 +319,139 @@ private fun LiveNowCard(title: String, score: String, viewers: Int?, more: Int, 
 private fun QuickMatchCard(onClick: () -> Unit) {
     KkCard(glow = true, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("\u26A1", fontSize = 40.sp)
+            Text("\u26A1", fontSize = 40.sp, color = EgGreen)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Quick Match", color = EgTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Ciyaar hadda, hel opponent", color = EgTextMuted, fontSize = 13.sp)
+                Text("Quick Match", color = EgTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Italic)
+                Text("Play now, find an opponent", color = EgTextMuted, fontSize = 13.sp)
             }
             Text(
-                "Ciyaar",
-                color = EgGreen,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
+                "Match",
+                color = EgOnGreen,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(EgGoldSoft)
-                    .border(1.dp, EgGoldBorder, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(EgGreen)
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
             )
         }
+    }
+}
+
+/** Big banner at the top: stadium + trophy art (res/drawable-nodpi/home_hero_art.webp), the words are real text so they follow the language. */
+@Composable
+private fun HeroBanner(onJoin: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    val navy = Color(0xFF0B1F6B)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(2.45f)
+            .clip(shape)
+            .background(navy)
+            .border(1.5.dp, EgGreen, shape)
+            .clickable(onClick = onJoin)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.home_hero_art),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.CenterEnd,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.62f)
+        )
+        Box(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(0f to navy, 0.40f to navy, 0.64f to Color.Transparent)
+            )
+        )
+        Column(modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp)) {
+            Text("Gaming", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Italic, maxLines = 1)
+            Text("Tournaments", color = EgGreen, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Italic, maxLines = 1)
+            Text("Play. Compete. Win!", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Join Now  \u203A",
+                color = EgOnGreen, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Italic,
+                modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(EgGreen).padding(horizontal = 16.dp, vertical = 7.dp)
+            )
+        }
+    }
+}
+
+/** One coloured tile per game the app really supports (taps open that game's page). */
+@Composable
+private fun GameTiles(onOpenGame: (Game) -> Unit) {
+    val tiles = listOf(
+        Triple(Game.EFOOTBALL, Color(0xFF2456E0), Color(0xFF0B1F6B)),
+        Triple(Game.FC_MOBILE, Color(0xFF1FA33E), Color(0xFF0A4A1B)),
+        Triple(Game.PUBG, Color(0xFF8A2BE2), Color(0xFF3A0C70)),
+        Triple(Game.FREE_FIRE, Color(0xFFD62828), Color(0xFF6A0D0D)),
+        Triple(Game.SPORT, Color(0xFFF08A00), Color(0xFF8A4A00))
+    )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.forEach { (game, top, bottom) ->
+            val shape = RoundedCornerShape(16.dp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .aspectRatio(0.86f)
+                    .clip(shape)
+                    .background(Brush.verticalGradient(listOf(top, bottom)))
+                    .border(1.dp, top, shape)
+                    .clickable { onOpenGame(game) }
+                    .padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = painterResource(game.iconRes()),
+                    contentDescription = game.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp))
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    game.title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** "No Tournaments Yet": only when the database has no tournament at all. */
+@Composable
+private fun NoTournamentsHero(onCreate: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(EgGreen.copy(alpha = 0.30f), Color.Transparent),
+                        center = Offset(size.width / 2f, size.height * 0.30f),
+                        radius = size.width * 0.75f
+                    )
+                )
+            }
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.history_empty_trophy),
+            contentDescription = null,
+            modifier = Modifier.size(210.dp)
+        )
+        Text("No Tournaments Yet", color = EgTextPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Be the first to create or join a tournament and start your journey in KoobKit!",
+            color = EgTextMuted, fontSize = 15.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+        Spacer(Modifier.height(14.dp))
+        GoldButton("+ Create Tournament", onClick = onCreate, modifier = Modifier.fillMaxWidth(0.8f))
     }
 }
 

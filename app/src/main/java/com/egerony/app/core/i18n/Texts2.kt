@@ -2,6 +2,13 @@ package com.egerony.app.core.i18n
 
 /** More screen texts. SO_TEXT = Somali for texts written in English in the code; EN_MORE / AR_MORE = English / Arabic. "#" stands for a number. */
 val SO_TEXT: Map<String, String> = mapOf(
+    "Gaming" to "Ciyaaraha",
+    "Play. Compete. Win!" to "Ciyaar. Tartan. Guulayso!",
+    "Join Now  ›" to "Ku biir hadda  ›",
+    "Play now, find an opponent" to "Ciyaar hadda, hel opponent",
+    "No Tournaments Yet" to "Weli tartan ma jiro",
+    "Be the first to create or join a tournament and start your journey in KoobKit!" to "Noqo kan ugu horreeya ee samee ama ku biira tartan oo ka bilow safarkaaga KoobKit!",
+    "+ Create Tournament" to "+ Samee tartan",
     "Home" to "Guriga",
     "Tournaments" to "Tartamada",
     "Chat" to "Wada-hadal",
@@ -736,6 +743,13 @@ val EN_MORE: Map<String, String> = mapOf(
 )
 
 val AR_MORE: Map<String, String> = mapOf(
+    "Gaming" to "ألعاب",
+    "Play. Compete. Win!" to "العب. نافس. اربح!",
+    "Join Now  ›" to "انضم الآن  ›",
+    "Play now, find an opponent" to "العب الآن، وجد خصماً",
+    "No Tournaments Yet" to "لا توجد بطولات بعد",
+    "Be the first to create or join a tournament and start your journey in KoobKit!" to "كن أول من ينشئ بطولة أو ينضم إليها وابدأ رحلتك في KoobKit!",
+    "+ Create Tournament" to "+ إنشاء بطولة",
     "Home" to "الرئيسية",
     "Tournaments" to "البطولات",
     "Live" to "مباشر",

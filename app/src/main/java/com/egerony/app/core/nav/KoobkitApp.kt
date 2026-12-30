@@ -506,7 +506,8 @@ fun KoobkitApp(authViewModel: AuthViewModel, pendingRoute: MutableStateFlow<Stri
                         onOpenLive = { navController.navigate(Routes.liveMatch(it)) },
                         onOpenProfile = { navController.navigateToTab(Routes.PROFILE) },
                         onOpenCreator = { navController.navigate(Routes.creator(it)) },
-                        onOpenQuickMatch = { navController.navigate(Routes.QUICK_MATCH) }
+                        onOpenQuickMatch = { navController.navigate(Routes.QUICK_MATCH) },
+                        onCreateTournament = { navController.navigate(Routes.ORGANIZER_NEW) }
                     )
                 }
                 composable(Routes.TOURNAMENTS) {
