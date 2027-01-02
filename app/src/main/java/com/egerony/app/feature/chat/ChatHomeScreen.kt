@@ -101,8 +101,8 @@ import java.util.Locale
 
 private enum class ChatTab(val label: String) { CHATS("Chats"), STATUS("Status"), CALLS("Calls"), SETTINGS("Settings") }
 
-private val BarBg: Color get() = if (ThemeState.isDark) Color(0xFF0A0A0A) else EgSurface
-private val PillGreen: Color get() = if (ThemeState.isDark) Color(0xFF3A2A05) else Color(0xFFFBE8A6)
+private val BarBg: Color get() = if (ThemeState.isDark) Color(0xFF071D42) else EgSurface
+private val PillGreen: Color get() = if (ThemeState.isDark) Color(0xFF123272) else Color(0xFFFBE8A6)
 
 /**
  * Menu > Chat: the chat section with its own bottom navigation (Chats, Status, Calls, Settings).

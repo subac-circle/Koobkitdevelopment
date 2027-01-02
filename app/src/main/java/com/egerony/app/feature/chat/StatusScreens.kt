@@ -119,7 +119,7 @@ private fun statusColor(hex: String?): Color =
     try {
         Color(AndroidColor.parseColor(hex ?: StatusColors.first()))
     } catch (_: Exception) {
-        Color(0xFF3A2A05)
+        Color(0xFF123272)
     }
 
 // ================================================================== tab list

@@ -43,7 +43,7 @@ import com.egerony.app.data.model.LiveGameMatch
 
 private val SideBlue = Color(0xFF1E6BFF)
 private val SidePurple = Color(0xFF8A2BE2)
-private val VsGold = Color(0xFFFFC21A)
+private val VsGold = Color(0xFFFFB900)
 
 /**
  * "A  VS  B" poster for a LIVE match: the two competitors' pictures (blue / purple side), their names on a

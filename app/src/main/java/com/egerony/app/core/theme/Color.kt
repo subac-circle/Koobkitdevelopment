@@ -21,31 +21,32 @@ private class EgPalette(
 )
 
 private val LightPalette = EgPalette(
-    background = Color(0xFFFAF7EF),
+    background = Color(0xFFF3F7FF),
     surface = Color(0xFFFFFFFF),
-    surfaceHigh = Color(0xFFF1EBDA),
-    outline = Color(0xFFE2D6B0),
-    textPrimary = Color(0xFF14110A),
-    textMuted = Color(0xFF6B6350),
-    green = Color(0xFFF5B800),       // PRIMARY = gold (old name kept so every screen follows)
-    greenDark = Color(0xFFB07F00),   // deep gold / amber
-    onGreen = Color(0xFF121212),     // text on gold = near-black
-    accent = Color(0xFFE59B00),
-    gold = Color(0xFFB07F00)
+    surfaceHigh = Color(0xFFE3ECFB),
+    outline = Color(0xFFC3D4F2),
+    textPrimary = Color(0xFF071D42),
+    textMuted = Color(0xFF4B5F86),
+    green = Color(0xFFFFB900),       // PRIMARY = gold (old name kept so every screen follows)
+    greenDark = Color(0xFFB37F00),   // deep gold
+    onGreen = Color(0xFF071D42),     // text on gold = dark navy
+    accent = Color(0xFF1765D8),
+    gold = Color(0xFFB37F00)
 )
 
+/** New look (2027): navy 071D42 / 061B50, gold FFB900 (primary), green 00D52D (success / live), blue 1765D8, white text. */
 private val DarkPalette = EgPalette(
-    background = Color(0xFF0A0A0A),
-    surface = Color(0xFF151515),
-    surfaceHigh = Color(0xFF1E1E1E),
-    outline = Color(0xFF3A3220),     // thin warm gold-grey border
-    textPrimary = Color(0xFFF7F5EE),
-    textMuted = Color(0xFF9E9A8E),
-    green = Color(0xFFFFC91A),       // PRIMARY = gold
-    greenDark = Color(0xFFB8860B),   // subdued gold / amber
-    onGreen = Color(0xFF121212),
-    accent = Color(0xFFFFB300),
-    gold = Color(0xFFFFD54F)
+    background = Color(0xFF071D42),
+    surface = Color(0xFF082460),     // 061B50 lifted towards 1765D8
+    surfaceHigh = Color(0xFF0E3380),
+    outline = Color(0xFF1E4A9E),     // thin blue border
+    textPrimary = Color(0xFFFFFFFF),
+    textMuted = Color(0xFFA9B8D6),
+    green = Color(0xFFFFB900),       // PRIMARY = gold
+    greenDark = Color(0xFFB37F00),
+    onGreen = Color(0xFF071D42),
+    accent = Color(0xFFFFB900),
+    gold = Color(0xFFFFD04D)
 )
 
 private val palette: EgPalette get() = if (ThemeState.isDark) DarkPalette else LightPalette
@@ -53,7 +54,7 @@ private val palette: EgPalette get() = if (ThemeState.isDark) DarkPalette else L
 val EgAccent: Color get() = palette.accent            // orange: "More...", chevrons, highlights
 val EgCoral = Color(0xFFE65747)                       // softer coral red
 val EgTeal: Color get() = palette.greenDark           // deep green: gradients, secondary
-val EgTealDark = Color(0xFF3A2A05)
+val EgTealDark = Color(0xFF061B50)
 val EgBrown: Color get() = palette.greenDark
 val EgGold: Color get() = palette.gold
 
@@ -77,8 +78,8 @@ val GameFreeFire = Color(0xFFFF6A00)
 val LiveSportsPurple = Color(0xFF7A3FF2)
 
 /** Green is ONLY for meaningful states: online, success, available (never a brand colour). */
-val EgSuccess = Color(0xFF22C55E)
-val EgInfoBlue = Color(0xFF3B82F6)
+val EgSuccess = Color(0xFF00D52D)
+val EgInfoBlue = Color(0xFF1765D8)
 /** Gold glow / border helpers for the black + gold look. */
 val EgGoldBorder: Color get() = EgGreen.copy(alpha = 0.55f)
 val EgGoldSoft: Color get() = EgGreen.copy(alpha = 0.14f)

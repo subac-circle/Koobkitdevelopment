@@ -117,15 +117,15 @@ import java.util.Locale
 private val SeenBlue = Color(0xFF53BDEB)
 
 // ---- chat design (dark + neon green) ----
-private val HeaderBg: Color get() = if (ThemeState.isDark) Color(0xFF0A0A0A) else EgSurface
+private val HeaderBg: Color get() = if (ThemeState.isDark) Color(0xFF071D42) else EgSurface
 private val HeaderLine: Color get() = if (ThemeState.isDark) Color(0x55FFC91A) else EgOutline
 private val MineBrush = Brush.verticalGradient(listOf(Color(0xFF5C4500), Color(0xFF3E2F00)))
 private val MineBorder = Color(0x99FFC91A)
-private val TheirBubbleBg: Color get() = if (ThemeState.isDark) Color(0xFF151515) else Color.White
-private val TheirBorder: Color get() = if (ThemeState.isDark) Color(0xFF3A3220) else EgOutline
+private val TheirBubbleBg: Color get() = if (ThemeState.isDark) Color(0xFF082460) else Color.White
+private val TheirBorder: Color get() = if (ThemeState.isDark) Color(0xFF1E4A9E) else EgOutline
 private val MineMeta = Color(0xFFE8D9A8)
-private val InputBg: Color get() = if (ThemeState.isDark) Color(0xFF151515) else Color.White
-private val InputBorder: Color get() = if (ThemeState.isDark) Color(0xFF3A3220) else EgOutline
+private val InputBg: Color get() = if (ThemeState.isDark) Color(0xFF082460) else Color.White
+private val InputBorder: Color get() = if (ThemeState.isDark) Color(0xFF1E4A9E) else EgOutline
 
 /** Private chats (DM) show no avatar beside each message (the header already shows the person); groups do. */
 private const val SHOW_AVATAR_IN_DM = false
@@ -141,8 +141,8 @@ private fun Modifier.chatWallpaper(): Modifier = this.drawWithCache {
     val corner = CornerRadius(3.dp.toPx())
     val dot = 2.dp.toPx()
     val darkMode = ThemeState.isDark
-    val ink = if (darkMode) Color(0xFFFFC91A).copy(alpha = 0.05f) else Color(0xFFF5B800).copy(alpha = 0.10f)
-    val bg = if (darkMode) Brush.verticalGradient(listOf(Color(0xFF0A0A0A), Color(0xFF050505)))
+    val ink = if (darkMode) Color(0xFFFFB900).copy(alpha = 0.05f) else Color(0xFFFFB900).copy(alpha = 0.10f)
+    val bg = if (darkMode) Brush.verticalGradient(listOf(Color(0xFF071D42), Color(0xFF051530)))
     else Brush.verticalGradient(listOf(Color(0xFFFAF7EF), Color(0xFFF1EBDA)))
     val rnd = Random(11)
     val cols = (size.width / cell).toInt() + 1
